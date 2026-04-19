@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stybits — The JEE Formula Vault</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    /* ───────────────── DESIGN TOKENS ───────────────── */
+    :root {
+      --navy:    #0B1D3A;
+      --navy-mid:#162B55;
+      --burg:    #C0392B;
+      --burg-lt: #E8503E;
+      --gold:    #D4A84B;
+      --cream:   #FAF7F2;
+      --cream-dk:#F0EBE1;
+      --ink:     #1A1625;
+      --muted:   #6B6878;
+      --white:   #FFFFFF;
+      --radius:  14px;
+      --shadow:  0 24px 64px rgba(11,29,58,.14);
+    }
+
+    /* ───────────────── RESET ───────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+    img { display: block; max-width: 100%; }
+    a { text-decoration: none; color: inherit; }
+
+    /* ───────────────── UTILITY ───────────────── */
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+    /* ───────────────── BUTTONS ───────────────── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 28px; border-radius: 50px; font-family: 'DM Sans', sans-serif;
+      font-size: 15px; font-weight: 600; cursor: pointer;
+      transition: transform .18s, box-shadow .18s, background .18s;
+      border: none; text-align: center;
+    }
+    .btn:hover { transform: translateY(-2px); }
+
+    .btn-primary {
+      background: var(--burg);
+      color: #fff;
+      box-shadow: 0 8px 28px rgba(192,57,43,.38);
+    }
+    .btn-primary:hover {
+      background: var(--burg-lt);
+      box-shadow: 0 12px 36px rgba(192,57,43,.45);
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--navy);
+      border: 2px solid var(--navy);
+    }
+    .btn-secondary:hover { background: var(--navy); color: #fff; }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold) 0%, #e8b95a 100%);
+      color: var(--navy);
+      font-weight: 700;
+      box-shadow: 0 8px 28px rgba(212,168,75,.4);
+    }
+    .btn-gold:hover { box-shadow: 0 12px 40px rgba(212,168,75,.5); }
+
+    .btn-outline-white {
+      background: transparent;
+      color: #fff;
+      border: 2px solid rgba(255,255,255,.55);
+    }
+    .btn-outline-white:hover { background: rgba(255,255,255,.12); }
+
+    /* ───────────────── PILL TAG ───────────────── */
+    .tag {
+      display: inline-block;
+      background: rgba(192,57,43,.12);
+      color: var(--burg);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 50px;
+    }
+
+    /* ══════════════════════════════════════════════
+       NAV
+    ══════════════════════════════════════════════ */
+    #navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+      background: rgba(250,247,242,.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(11,29,58,.07);
+      transition: box-shadow .25s;
+    }
+    #navbar.scrolled { box-shadow: 0 4px 24px rgba(11,29,58,.09); }
+
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 68px;
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px; font-weight: 900;
+      color: var(--navy);
+      letter-spacing: -.02em;
+    }
+    .nav-logo span { color: var(--burg); }
+
+    .nav-links {
+      display: flex; gap: 32px; list-style: none;
+    }
+    .nav-links a {
+      font-size: 14px; font-weight: 500; color: var(--navy);
+      opacity: .75; transition: opacity .15s, color .15s;
+    }
+    .nav-links a:hover { opacity: 1; color: var(--burg); }
+
+    .nav-cta { font-size: 14px; padding: 10px 22px; }
+
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      background: none; border: none; cursor: pointer; padding: 4px;
+    }
+    .hamburger span {
+      display: block; width: 24px; height: 2px;
+      background: var(--navy); border-radius: 2px;
+      transition: transform .25s, opacity .25s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .mobile-menu {
+      display: none; flex-direction: column; gap: 0;
+      background: var(--cream);
+      border-top: 1px solid rgba(11,29,58,.07);
+      padding: 12px 0 20px;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      padding: 13px 24px; font-size: 15px; font-weight: 500;
+      color: var(--navy); border-bottom: 1px solid rgba(11,29,58,.05);
+    }
+    .mobile-menu .m-cta { margin: 12px 24px 0; text-align: center; }
+
+    /* ══════════════════════════════════════════════
+       HERO
+    ══════════════════════════════════════════════ */
+    #hero {
+      min-height: 100vh;
+      padding-top: 100px;
+      padding-bottom: 80px;
+      background:
+        radial-gradient(ellipse 60% 60% at 70% 40%, rgba(192,57,43,.06) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 70% at 20% 80%, rgba(11,29,58,.06) 0%, transparent 70%),
+        var(--cream);
+      display: flex; align-items: center;
+      position: relative; overflow: hidden;
+    }
+    /* Subtle dot grid */
+    #hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        radial-gradient(circle, rgba(11,29,58,.09) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      position: relative; z-index: 1;
+    }
+
+    /* LEFT */
+    .hero-left { display: flex; flex-direction: column; gap: 24px; }
+
+    .hero-eyebrow { display: flex; align-items: center; gap: 10px; }
+    .hero-eyebrow .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--burg); display: inline-block;
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: .5; transform: scale(1.3); }
+    }
+    .hero-eyebrow p {
+      font-size: 13px; font-weight: 600; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--burg);
+    }
+
+    .hero-headline {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(36px, 5vw, 58px);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -.02em;
+      color: var(--navy);
+    }
+    .hero-headline em {
+      font-style: italic; color: var(--burg);
+    }
+
+    .hero-sub {
+      font-size: 17px; line-height: 1.65;
+      color: var(--muted); max-width: 460px;
+    }
+
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+
+    .hero-social-proof {
+      display: flex; align-items: center; gap: 12px;
+      padding-top: 8px;
+    }
+    .avatars { display: flex; }
+    .avatars span {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 2px solid var(--cream);
+      background: var(--navy-mid);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; color: #fff;
+      margin-left: -8px;
+    }
+    .avatars span:first-child { margin-left: 0; }
+    .avatars span:nth-child(2) { background: var(--burg); }
+    .avatars span:nth-child(3) { background: #2E6DA4; }
+    .hero-social-proof p { font-size: 13px; color: var(--muted); }
+    .hero-social-proof strong { color: var(--ink); }
+
+    /* RIGHT */
+    .hero-right {
+      display: flex; justify-content: center; align-items: center;
+      position: relative;
+    }
+
+    .book-visual {
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 4/5;
+      background: linear-gradient(145deg, var(--navy) 0%, var(--navy-mid) 100%);
+      border-radius: 40% 40% 40% 40% / 35% 35% 45% 45%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 40px;
+      box-shadow: 0 32px 80px rgba(11,29,58,.3), 0 4px 16px rgba(11,29,58,.15);
+      position: relative;
+      overflow: hidden;
+    }
+    .book-visual::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(212,168,75,.18) 0%, transparent 60%),
+        repeating-linear-gradient(
+          -45deg,
+          transparent 0px,
+          transparent 18px,
+          rgba(255,255,255,.025) 18px,
+          rgba(255,255,255,.025) 19px
+        );
+    }
+    .book-inner { position: relative; z-index: 1; text-align: center; }
+    .book-icon { font-size: 64px; margin-bottom: 20px; }
+    .book-title {
+      font-family: 'Playfair Display', serif;
+      color: #fff; font-size: 26px; font-weight: 700;
+      line-height: 1.2; margin-bottom: 10px;
+    }
+    .book-sub { color: rgba(255,255,255,.6); font-size: 14px; margin-bottom: 28px; }
+
+    .book-subjects {
+      display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+    }
+    .subject-chip {
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.2);
+      color: #fff; font-size: 13px; font-weight: 600;
+      padding: 6px 16px; border-radius: 50px;
+      backdrop-filter: blur(8px);
+    }
+    .subject-chip.gold { background: rgba(212,168,75,.25); border-color: var(--gold); color: var(--gold); }
+
+    /* FLOATING BADGES */
+    .badge-float {
+      position: absolute;
+      background: #fff;
+      border-radius: 14px;
+      padding: 12px 16px;
+      box-shadow: 0 8px 32px rgba(11,29,58,.14);
+      display: flex; align-items: center; gap: 10px;
+      animation: float 4s ease-in-out infinite;
+      z-index: 10;
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-8px); }
+    }
+    .badge-float .badge-icon { font-size: 24px; }
+    .badge-float .badge-text strong { display: block; font-size: 13px; font-weight: 700; color: var(--navy); }
+    .badge-float .badge-text span { font-size: 11px; color: var(--muted); }
+
+    .badge-1 { top: 6%; left: -10%; animation-delay: 0s; }
+    .badge-2 { bottom: 12%; right: -12%; animation-delay: 1.5s; }
+    .badge-3 { top: 50%; left: -15%; animation-delay: .7s; }
+
+    /* ══════════════════════════════════════════════
+       STATS STRIP
+    ══════════════════════════════════════════════ */
+    #stats {
+      background: var(--navy);
+      padding: 36px 0;
+    }
+    .stats-inner {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      text-align: center;
+    }
+    .stat-item {
+      padding: 16px 20px;
+      border-right: 1px solid rgba(255,255,255,.1);
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 32px; font-weight: 700;
+      color: var(--gold); line-height: 1;
+    }
+    .stat-label { font-size: 13px; color: rgba(255,255,255,.55); margin-top: 6px; }
+
+    /* ══════════════════════════════════════════════
+       PAIN POINTS
+    ══════════════════════════════════════════════ */
+    #pain {
+      padding: 100px 0;
+      background: var(--cream-dk);
+      position: relative; overflow: hidden;
+    }
+    #pain::before {
+      content: '?';
+      position: absolute; right: -40px; top: 50%;
+      transform: translateY(-50%);
+      font-family: 'Playfair Display', serif;
+      font-size: 420px; font-weight: 900;
+      color: rgba(11,29,58,.035);
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .section-header { text-align: center; margin-bottom: 60px; }
+    .section-header .tag { margin-bottom: 14px; }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 700; color: var(--navy);
+      line-height: 1.2; letter-spacing: -.02em;
+    }
+    .section-sub { font-size: 16px; color: var(--muted); margin-top: 12px; }
+
+    .pain-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      position: relative; z-index: 1;
+    }
+
+    .pain-card {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 36px 32px;
+      border: 1px solid rgba(11,29,58,.07);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .pain-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+
+    .pain-icon {
+      width: 52px; height: 52px;
+      background: rgba(192,57,43,.08);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; margin-bottom: 20px;
+    }
+    .pain-card h3 { font-size: 18px; font-weight: 700; color: var(--navy); margin-bottom: 10px; }
+    .pain-card p { font-size: 14px; line-height: 1.7; color: var(--muted); }
+
+    /* ══════════════════════════════════════════════
+       FEATURES / WHY STYBITS
+    ══════════════════════════════════════════════ */
+    #features {
+      padding: 100px 0;
+      background: var(--cream);
+    }
+    .features-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .features-visual {
+      background: linear-gradient(145deg, var(--navy-mid) 0%, var(--navy) 100%);
+      border-radius: var(--radius);
+      padding: 48px 40px;
+      position: relative; overflow: hidden;
+    }
+    .features-visual::before {
+      content: '';
+      position: absolute; top: -40px; right: -40px;
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      background: rgba(212,168,75,.15);
+    }
+    .feat-list-inside { position: relative; z-index: 1; }
+    .feat-list-inside h3 {
+      font-family: 'Playfair Display', serif;
+      color: #fff; font-size: 22px; font-weight: 700; margin-bottom: 24px;
+    }
+    .feat-row {
+      display: flex; align-items: flex-start; gap: 14px;
+      margin-bottom: 18px;
+    }
+    .feat-row-icon {
+      width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+      background: rgba(212,168,75,.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+    .feat-row-text strong { display: block; color: #fff; font-size: 14px; font-weight: 600; }
+    .feat-row-text span { color: rgba(255,255,255,.5); font-size: 13px; }
+
+    .features-content { display: flex; flex-direction: column; gap: 28px; }
+    .feature-item { display: flex; gap: 18px; align-items: flex-start; }
+    .feature-num {
+      width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+      background: var(--burg);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'DM Mono', monospace;
+      font-size: 14px; font-weight: 500; color: #fff;
+    }
+    .feature-item h4 { font-size: 17px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+    .feature-item p { font-size: 14px; color: var(--muted); line-height: 1.65; }
+
+    /* ══════════════════════════════════════════════
+       PRICING
+    ══════════════════════════════════════════════ */
+    #pricing {
+      padding: 100px 0;
+      background: var(--navy);
+      position: relative; overflow: hidden;
+    }
+    #pricing::before {
+      content: '₹';
+      position: absolute; left: -60px; bottom: -60px;
+      font-family: 'Playfair Display', serif;
+      font-size: 500px; font-weight: 900;
+      color: rgba(255,255,255,.025);
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    #pricing .section-header .tag { background: rgba(212,168,75,.2); color: var(--gold); }
+    #pricing .section-title { color: #fff; }
+    #pricing .section-sub { color: rgba(255,255,255,.55); }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 24px;
+      position: relative; z-index: 1;
+    }
+
+    .price-card {
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: var(--radius);
+      padding: 36px 30px;
+      transition: transform .2s;
+      position: relative;
+    }
+    .price-card:hover { transform: translateY(-4px); }
+
+    .price-card.featured {
+      background: #fff;
+      border-color: var(--gold);
+      transform: translateY(-12px);
+      box-shadow: 0 32px 80px rgba(0,0,0,.4);
+    }
+    .price-card.featured:hover { transform: translateY(-16px); }
+
+    .best-badge {
+      position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+      background: linear-gradient(90deg, var(--gold) 0%, #e8b95a 100%);
+      color: var(--navy); font-size: 11px; font-weight: 800;
+      letter-spacing: .1em; text-transform: uppercase;
+      padding: 5px 18px; border-radius: 50px;
+      white-space: nowrap;
+    }
+
+    .card-subject {
+      font-size: 12px; font-weight: 700; letter-spacing: .12em;
+      text-transform: uppercase; margin-bottom: 10px;
+    }
+    .price-card:not(.featured) .card-subject { color: rgba(255,255,255,.5); }
+    .price-card.featured .card-subject { color: var(--burg); }
+
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px; font-weight: 700; line-height: 1.2; margin-bottom: 20px;
+    }
+    .price-card:not(.featured) .card-title { color: #fff; }
+    .price-card.featured .card-title { color: var(--navy); }
+
+    .card-price {
+      display: flex; align-items: baseline; gap: 4px; margin-bottom: 8px;
+    }
+    .price-sym { font-size: 20px; font-weight: 700; }
+    .price-val { font-size: 54px; font-weight: 800; line-height: 1; letter-spacing: -.03em; }
+    .price-card:not(.featured) .price-sym,
+    .price-card:not(.featured) .price-val { color: #fff; }
+    .price-card.featured .price-sym,
+    .price-card.featured .price-val { color: var(--navy); }
+
+    .price-old { font-size: 14px; text-decoration: line-through; margin-bottom: 20px; }
+    .price-card:not(.featured) .price-old { color: rgba(255,255,255,.3); }
+    .price-card.featured .price-old { color: var(--muted); }
+
+    .price-divider { height: 1px; margin: 20px 0; }
+    .price-card:not(.featured) .price-divider { background: rgba(255,255,255,.1); }
+    .price-card.featured .price-divider { background: rgba(11,29,58,.1); }
+
+    .price-features { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; }
+    .price-features li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+    .price-card:not(.featured) .price-features li { color: rgba(255,255,255,.7); }
+    .price-card.featured .price-features li { color: var(--ink); }
+    .check { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+
+    .price-card .btn { width: 100%; justify-content: center; }
+
+    /* ══════════════════════════════════════════════
+       TESTIMONIALS
+    ══════════════════════════════════════════════ */
+    #reviews {
+      padding: 100px 0;
+      background: var(--cream-dk);
+    }
+
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .review-card {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      border: 1px solid rgba(11,29,58,.07);
+      transition: transform .2s, box-shadow .2s;
+      position: relative;
+    }
+    .review-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+
+    .review-card::before {
+      content: '\201C';
+      font-family: 'Playfair Display', serif;
+      font-size: 80px; line-height: 1;
+      color: rgba(192,57,43,.12);
+      position: absolute; top: 16px; left: 22px;
+    }
+
+    .stars { color: var(--gold); font-size: 14px; margin-bottom: 14px; letter-spacing: 2px; }
+    .review-text { font-size: 15px; line-height: 1.7; color: var(--ink); margin-bottom: 20px; position: relative; z-index: 1; }
+    .reviewer { display: flex; align-items: center; gap: 12px; }
+    .reviewer-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--navy);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 14px; color: #fff; flex-shrink: 0;
+    }
+    .reviewer-name { font-size: 14px; font-weight: 700; color: var(--navy); }
+    .reviewer-tag { font-size: 12px; color: var(--muted); }
+
+    /* ══════════════════════════════════════════════
+       FAQ
+    ══════════════════════════════════════════════ */
+    #faq {
+      padding: 100px 0;
+      background: var(--cream);
+    }
+    .faq-inner {
+      max-width: 720px; margin: 0 auto;
+    }
+    .faq-item {
+      border-bottom: 1px solid rgba(11,29,58,.1);
+    }
+    .faq-q {
+      width: 100%; background: none; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 22px 0; text-align: left;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px; font-weight: 600; color: var(--navy);
+      transition: color .15s;
+    }
+    .faq-q:hover { color: var(--burg); }
+    .faq-icon {
+      width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+      background: rgba(11,29,58,.06);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 300; color: var(--navy);
+      transition: transform .2s, background .2s;
+    }
+    .faq-item.open .faq-icon { transform: rotate(45deg); background: var(--burg); color: #fff; }
+    .faq-a {
+      max-height: 0; overflow: hidden;
+      transition: max-height .35s ease, padding .35s ease;
+      font-size: 15px; line-height: 1.7; color: var(--muted);
+    }
+    .faq-item.open .faq-a { max-height: 300px; padding-bottom: 20px; }
+
+    /* ══════════════════════════════════════════════
+       CTA BANNER
+    ══════════════════════════════════════════════ */
+    #cta-banner {
+      padding: 80px 0;
+      background: linear-gradient(135deg, var(--burg) 0%, #8B1A0E 100%);
+      text-align: center;
+      position: relative; overflow: hidden;
+    }
+    #cta-banner::before {
+      content: '';
+      position: absolute; top: -80px; right: -80px;
+      width: 300px; height: 300px; border-radius: 50%;
+      background: rgba(255,255,255,.07);
+    }
+    #cta-banner::after {
+      content: '';
+      position: absolute; bottom: -60px; left: -60px;
+      width: 220px; height: 220px; border-radius: 50%;
+      background: rgba(255,255,255,.05);
+    }
+    .cta-banner-inner { position: relative; z-index: 1; }
+    .cta-banner-inner h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(26px, 4vw, 42px);
+      font-weight: 700; color: #fff; margin-bottom: 12px;
+    }
+    .cta-banner-inner p { font-size: 17px; color: rgba(255,255,255,.7); margin-bottom: 32px; }
+    .cta-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+    /* ══════════════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════════════ */
+    footer {
+      background: var(--ink);
+      padding: 52px 0 28px;
+    }
+    .footer-inner {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 48px;
+      margin-bottom: 40px;
+    }
+    .footer-brand .nav-logo { font-size: 24px; margin-bottom: 12px; }
+    .footer-brand p { font-size: 13px; color: rgba(255,255,255,.4); line-height: 1.7; max-width: 280px; }
+    .footer-col h5 { font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.5); margin-bottom: 16px; }
+    .footer-col a { display: block; font-size: 14px; color: rgba(255,255,255,.55); margin-bottom: 10px; transition: color .15s; }
+    .footer-col a:hover { color: #fff; }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,.07); padding-top: 24px; display: flex; align-items: center; justify-content: space-between; }
+    .footer-bottom p { font-size: 13px; color: rgba(255,255,255,.3); }
+
+    /* ══════════════════════════════════════════════
+       ANIMATIONS ON SCROLL
+    ══════════════════════════════════════════════ */
+    .reveal {
+      opacity: 0; transform: translateY(28px);
+      transition: opacity .65s ease, transform .65s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* stagger children */
+    .reveal-parent .reveal:nth-child(1) { transition-delay: 0s; }
+    .reveal-parent .reveal:nth-child(2) { transition-delay: .1s; }
+    .reveal-parent .reveal:nth-child(3) { transition-delay: .2s; }
+
+    /* ══════════════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════════════ */
+    @media (max-width: 960px) {
+      .hero-inner { grid-template-columns: 1fr; gap: 48px; }
+      .hero-right { order: -1; }
+      .book-visual { max-width: 340px; margin: 0 auto; }
+      .badge-1 { left: -4%; top: 2%; }
+      .badge-2 { right: -4%; bottom: 4%; }
+      .badge-3 { display: none; }
+      .features-inner { grid-template-columns: 1fr; gap: 40px; }
+      .pricing-grid { grid-template-columns: 1fr; max-width: 440px; margin: 0 auto; }
+      .price-card.featured { transform: none; }
+      .price-card.featured:hover { transform: translateY(-4px); }
+      .reviews-grid { grid-template-columns: 1fr; max-width: 500px; margin: 0 auto; }
+      .footer-inner { grid-template-columns: 1fr; gap: 32px; }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links, .nav-cta { display: none; }
+      .hamburger { display: flex; }
+      .stats-inner { grid-template-columns: repeat(2, 1fr); }
+      .stat-item:nth-child(2) { border-right: none; }
+      .pain-grid { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; }
+      .footer-bottom { flex-direction: column; gap: 10px; text-align: center; }
+    }
+
+    @media (max-width: 480px) {
+      .hero-actions { flex-direction: column; }
+      .hero-actions .btn { justify-content: center; }
+      .cta-actions { flex-direction: column; align-items: center; }
+      .stats-inner { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════
+     NAVBAR
+════════════════════════════════════════════ -->
+<nav id="navbar" aria-label="Primary navigation">
+  <div class="container">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo">Sty<span>bits</span></a>
+
+      <ul class="nav-links" role="list">
+        <li><a href="#features">Home</a></li>
+        <li><a href="#pain">Subjects</a></li>
+        <li><a href="#pricing">Bundles</a></li>
+        <li><a href="#reviews">Reviews</a></li>
+      </ul>
+
+      <!-- !! PAYMENT LINK — NAV BUY NOW !! -->
+      <a href="#" class="btn btn-primary nav-cta">
+        <!-- PASTE YOUR PAYMENT LINK IN THE href ABOVE -->
+        Buy Now ↗
+      </a>
+
+      <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+
+    <!-- Mobile dropdown -->
+    <div class="mobile-menu" id="mobile-menu" role="navigation">
+      <a href="#features">Home</a>
+      <a href="#pain">Subjects</a>
+      <a href="#pricing">Bundles</a>
+      <a href="#reviews">Reviews</a>
+      <!-- !! PAYMENT LINK — MOBILE NAV BUY NOW !! -->
+      <a href="#" class="btn btn-primary m-cta">
+        <!-- PASTE YOUR PAYMENT LINK IN THE href ABOVE -->
+        Buy Now ↗
+      </a>
+    </div>
+  </div>
+</nav>
+
+
+<!-- ════════════════════════════════════════════
+     HERO
+════════════════════════════════════════════ -->
+<section id="hero" aria-label="Hero">
+  <div class="container">
+    <div class="hero-inner">
+
+      <!-- LEFT -->
+      <div class="hero-left">
+        <div class="hero-eyebrow">
+          <span class="dot" aria-hidden="true"></span>
+          <p>JEE 2025–26 Edition — Updated for NTA Pattern</p>
+        </div>
+
+        <h1 class="hero-headline">
+          Crack JEE with the<br>
+          Ultimate <em>PCM</em><br>
+          Formula Vault
+        </h1>
+
+        <p class="hero-sub">
+          Stop drowning in 1,000-page textbooks. Stybits delivers every
+          Physics, Chemistry &amp; Maths formula you need — organised, colour-coded,
+          and ready to revise in minutes.
+        </p>
+
+        <div class="hero-actions">
+          <!-- !! PAYMENT LINK — HERO PRIMARY CTA !! -->
+          <a href="#pricing" class="btn btn-primary" style="font-size:16px; padding:16px 34px;">
+            <!-- ANCHOR SCROLLS TO PRICING SECTION — REPLACE href WITH PAYMENT LINK IF NEEDED -->
+            Get the Bundle &nbsp;→
+          </a>
+          <a href="#pain" class="btn btn-secondary">Explore Subjects</a>
+        </div>
+
+        <div class="hero-social-proof">
+          <div class="avatars" aria-hidden="true">
+            <span>AK</span><span>RV</span><span>SM</span>
+          </div>
+          <p><strong>4,200+ aspirants</strong> already studying smarter</p>
+        </div>
+      </div>
+
+      <!-- RIGHT — VISUAL -->
+      <div class="hero-right">
+        <!-- Floating badge 1 -->
+        <div class="badge-float badge-1" role="img" aria-label="100% NCERT Aligned badge">
+          <span class="badge-icon">✅</span>
+          <div class="badge-text">
+            <strong>100% NCERT Aligned</strong>
+            <span>Every formula verified</span>
+          </div>
+        </div>
+
+        <!-- Floating badge 2 -->
+        <div class="badge-float badge-2" role="img" aria-label="Trusted by Toppers badge">
+          <span class="badge-icon">🏆</span>
+          <div class="badge-text">
+            <strong>Trusted by Toppers</strong>
+            <span>AIR &lt;5000 students</span>
+          </div>
+        </div>
+
+        <!-- Floating badge 3 -->
+        <div class="badge-float badge-3" role="img" aria-label="Instant Download badge">
+          <span class="badge-icon">⚡</span>
+          <div class="badge-text">
+            <strong>Instant Download</strong>
+            <span>PDF — ready in 30 sec</span>
+          </div>
+        </div>
+
+        <!-- Book visual -->
+        <div class="book-visual" aria-hidden="true">
+          <div class="book-inner">
+            <div class="book-icon">📐</div>
+            <p class="book-title">Stybits<br>PCM Formula Vault</p>
+            <p class="book-sub">Class 11 + 12 · Complete Bundle</p>
+            <div class="book-subjects">
+              <span class="subject-chip">⚛️ Physics</span>
+              <span class="subject-chip gold">🧪 Chemistry</span>
+              <span class="subject-chip">📐 Maths</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     STATS STRIP
+════════════════════════════════════════════ -->
+<section id="stats" aria-label="Key statistics">
+  <div class="container">
+    <div class="stats-inner">
+      <div class="stat-item reveal">
+        <div class="stat-number">4,200+</div>
+        <div class="stat-label">Aspirants Enrolled</div>
+      </div>
+      <div class="stat-item reveal">
+        <div class="stat-number">1,100+</div>
+        <div class="stat-label">Formulae Covered</div>
+      </div>
+      <div class="stat-item reveal">
+        <div class="stat-number">6</div>
+        <div class="stat-label">Subjects (Cl. 11 &amp; 12)</div>
+      </div>
+      <div class="stat-item reveal">
+        <div class="stat-number">4.9★</div>
+        <div class="stat-label">Average Rating</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     PAIN POINTS
+════════════════════════════════════════════ -->
+<section id="pain" aria-labelledby="pain-title">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="tag">The Problem</span>
+      <h2 class="section-title" id="pain-title">
+        Why making your own notes<br>is silently killing your rank
+      </h2>
+      <p class="section-sub">Sound familiar? You're not alone.</p>
+    </div>
+
+    <div class="pain-grid reveal-parent">
+      <div class="pain-card reveal">
+        <div class="pain-icon">⏳</div>
+        <h3>Hours lost, not studied</h3>
+        <p>The average JEE student spends <strong>3–4 hours</strong> per chapter just writing notes — time that could go into solving 100+ problems instead.</p>
+      </div>
+      <div class="pain-card reveal">
+        <div class="pain-icon">🌀</div>
+        <h3>Scattered &amp; hard to revise</h3>
+        <p>Formulae buried across 6 textbooks, 12 notebooks, and a pile of coaching sheets make last-minute revision a nightmare — especially during mock exams.</p>
+      </div>
+      <div class="pain-card reveal">
+        <div class="pain-icon">❌</div>
+        <h3>Errors &amp; missed formulae</h3>
+        <p>Handwritten notes often have derivation mistakes or miss edge-case formulae. One wrong formula in the exam costs you 4 marks with negative marking.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     FEATURES / WHY STYBITS
+════════════════════════════════════════════ -->
+<section id="features" aria-labelledby="features-title">
+  <div class="container">
+    <div class="features-inner">
+
+      <!-- Left visual panel -->
+      <div class="features-visual reveal">
+        <div class="feat-list-inside">
+          <h3>What's inside every sheet</h3>
+          <div class="feat-row">
+            <div class="feat-row-icon">🎨</div>
+            <div class="feat-row-text">
+              <strong>Colour-coded categories</strong>
+              <span>Kinematics, Thermodynamics, Optics — instantly scannable</span>
+            </div>
+          </div>
+          <div class="feat-row">
+            <div class="feat-row-icon">🔗</div>
+            <div class="feat-row-text">
+              <strong>Chapter-wise mapping</strong>
+              <span>Follows NTA JEE syllabus order exactly</span>
+            </div>
+          </div>
+          <div class="feat-row">
+            <div class="feat-row-icon">📱</div>
+            <div class="feat-row-text">
+              <strong>Mobile-optimised PDF</strong>
+              <span>Crystal-clear on your phone screen</span>
+            </div>
+          </div>
+          <div class="feat-row">
+            <div class="feat-row-icon">🖨️</div>
+            <div class="feat-row-text">
+              <strong>Print-ready layout</strong>
+              <span>A4 / A5 format — paste on your study wall</span>
+            </div>
+          </div>
+          <div class="feat-row">
+            <div class="feat-row-icon">🔄</div>
+            <div class="feat-row-text">
+              <strong>Free updates</strong>
+              <span>We update for NTA pattern changes — yours forever</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right text -->
+      <div class="features-content">
+        <div class="section-header" style="text-align:left; margin-bottom:8px;">
+          <span class="tag">Why Stybits</span>
+          <h2 class="section-title" id="features-title" style="margin-top:14px;">
+            Built by toppers.<br>Perfected for JEE.
+          </h2>
+        </div>
+
+        <div class="feature-item reveal">
+          <div class="feature-num">01</div>
+          <div>
+            <h4>Consolidated from 50+ sources</h4>
+            <p>Every NCERT chapter, HC Verma, RD Sharma, and past JEE paper combed — so you don't have to. One sheet, zero gaps.</p>
+          </div>
+        </div>
+        <div class="feature-item reveal">
+          <div class="feature-num">02</div>
+          <div>
+            <h4>Expert-verified accuracy</h4>
+            <p>Cross-checked by IIT alumni and JEE coaching faculty before every release. No derivation errors, no outdated SI units.</p>
+          </div>
+        </div>
+        <div class="feature-item reveal">
+          <div class="feature-num">03</div>
+          <div>
+            <h4>Active recall ready</h4>
+            <p>Strategic blank boxes and concept maps built in — flip revision mode lets you self-test in 10-minute sessions.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     PRICING
+════════════════════════════════════════════ -->
+<section id="pricing" aria-labelledby="pricing-title">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="tag">Pricing</span>
+      <h2 class="section-title" id="pricing-title">Simple, honest pricing</h2>
+      <p class="section-sub">One-time purchase. No subscriptions. Yours forever.</p>
+    </div>
+
+    <div class="pricing-grid reveal-parent">
+
+      <!-- Tier 1: Single Subject -->
+      <div class="price-card reveal" aria-label="Single Subject plan">
+        <p class="card-subject">Single Subject</p>
+        <h3 class="card-title">Physics, Chemistry<br><em style="font-style:normal;">or</em> Mathematics</h3>
+        <div class="card-price">
+          <span class="price-sym">₹</span>
+          <span class="price-val">99</span>
+        </div>
+        <p class="price-old">₹199</p>
+
+        <div class="price-divider"></div>
+
+        <ul class="price-features">
+          <li><span class="check">✅</span>1 subject formula sheet</li>
+          <li><span class="check">✅</span>Class 11 OR Class 12</li>
+          <li><span class="check">✅</span>Instant PDF download</li>
+          <li><span class="check">✅</span>NCERT + JEE aligned</li>
+          <li><span class="check">✅</span>Free updates included</li>
+        </ul>
+
+        <!-- !! PAYMENT LINK — SINGLE SUBJECT ₹99 !! -->
+        <a href="#" class="btn btn-outline-white">
+          <!-- PASTE YOUR ₹99 PAYMENT LINK IN THE href ABOVE -->
+          Buy Single Subject
+        </a>
+      </div>
+
+      <!-- Tier 2: Class 11 Bundle — FEATURED / BEST VALUE -->
+      <div class="price-card featured reveal" aria-label="Class 11 Bundle — Best Value">
+        <div class="best-badge">⭐ Best Value</div>
+
+        <p class="card-subject">Class 11 Bundle</p>
+        <h3 class="card-title">Physics + Chemistry<br>+ Mathematics</h3>
+        <div class="card-price">
+          <span class="price-sym">₹</span>
+          <span class="price-val">149</span>
+        </div>
+        <p class="price-old">₹399</p>
+
+        <div class="price-divider"></div>
+
+        <ul class="price-features">
+          <li><span class="check">✅</span>All 3 subjects — Class 11</li>
+          <li><span class="check">✅</span>1,100+ formulae covered</li>
+          <li><span class="check">✅</span>Instant PDF download</li>
+          <li><span class="check">✅</span>Colour-coded layouts</li>
+          <li><span class="check">✅</span>Free updates for life</li>
+          <li><span class="check">🎁</span>Bonus: Mnemonic shortsheet</li>
+        </ul>
+
+        <!-- !! PAYMENT LINK — CLASS 11 PCM BUNDLE ₹149 !! -->
+        <a href="#" class="btn btn-gold">
+          <!-- PASTE YOUR ₹149 (CLASS 11) PAYMENT LINK IN THE href ABOVE -->
+          Get Class 11 Bundle →
+        </a>
+      </div>
+
+      <!-- Tier 3: Class 12 Bundle -->
+      <div class="price-card reveal" aria-label="Class 12 Bundle plan">
+        <p class="card-subject">Class 12 Bundle</p>
+        <h3 class="card-title">Physics + Chemistry<br>+ Mathematics</h3>
+        <div class="card-price">
+          <span class="price-sym">₹</span>
+          <span class="price-val">149</span>
+        </div>
+        <p class="price-old">₹399</p>
+
+        <div class="price-divider"></div>
+
+        <ul class="price-features">
+          <li><span class="check">✅</span>All 3 subjects — Class 12</li>
+          <li><span class="check">✅</span>1,200+ advanced formulae</li>
+          <li><span class="check">✅</span>Instant PDF download</li>
+          <li><span class="check">✅</span>Colour-coded layouts</li>
+          <li><span class="check">✅</span>Free updates for life</li>
+          <li><span class="check">🎁</span>Bonus: JEE-level quicknotes</li>
+        </ul>
+
+        <!-- !! PAYMENT LINK — CLASS 12 PCM BUNDLE ₹149 !! -->
+        <a href="#" class="btn btn-outline-white">
+          <!-- PASTE YOUR ₹149 (CLASS 12) PAYMENT LINK IN THE href ABOVE -->
+          Get Class 12 Bundle →
+        </a>
+      </div>
+
+    </div>
+
+    <!-- Small guarantee row -->
+    <p style="text-align:center; margin-top:36px; color:rgba(255,255,255,.4); font-size:13px;">
+      🔒 Secure checkout &nbsp;·&nbsp; Instant delivery to your email &nbsp;·&nbsp; 100% satisfaction or full refund
+    </p>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     TESTIMONIALS
+════════════════════════════════════════════ -->
+<section id="reviews" aria-labelledby="reviews-title">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="tag">Student Reviews</span>
+      <h2 class="section-title" id="reviews-title">Toppers swear by it</h2>
+      <p class="section-sub">Don't take our word for it — hear from the JEE community</p>
+    </div>
+
+    <div class="reviews-grid reveal-parent">
+
+      <div class="review-card reveal">
+        <div class="stars">★★★★★</div>
+        <p class="review-text">
+          "Revised all of Organic Chemistry in one sitting during the day before JEE Mains. These sheets are insanely well organised — everything is exactly where you expect it to be."
+        </p>
+        <div class="reviewer">
+          <div class="reviewer-avatar" style="background:#0B1D3A;">AK</div>
+          <div>
+            <p class="reviewer-name">Aryan Kumar</p>
+            <p class="reviewer-tag">JEE Advanced Qualifier · AIR 2,841</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-card reveal">
+        <div class="stars">★★★★★</div>
+        <p class="review-text">
+          "Honestly I was sceptical about paying ₹149 but this is the single best investment I made in my JEE prep. Saved me 3 months of note-making. The Physics sheet alone is worth it."
+        </p>
+        <div class="reviewer">
+          <div class="reviewer-avatar" style="background:#C0392B;">RV</div>
+          <div>
+            <p class="reviewer-name">Riya Varma</p>
+            <p class="reviewer-tag">Dropped & Cracked JEE · AIR 4,107</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-card reveal">
+        <div class="stars">★★★★★</div>
+        <p class="review-text">
+          "I've used Resonance, Allen, and Vedantu sheets — nothing comes close to how well Stybits organises everything. The colour-coding makes night revision 10× faster."
+        </p>
+        <div class="reviewer">
+          <div class="reviewer-avatar" style="background:#2E6DA4;">SM</div>
+          <div>
+            <p class="reviewer-name">Sahil Mehta</p>
+            <p class="reviewer-tag">JEE Mains 99.2 Percentile</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     FAQ
+════════════════════════════════════════════ -->
+<section id="faq" aria-labelledby="faq-title">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="tag">FAQ</span>
+      <h2 class="section-title" id="faq-title">Questions? Answered.</h2>
+    </div>
+
+    <div class="faq-inner">
+
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">
+          In what format will I receive the sheets?
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="faq-a">
+          You'll receive high-resolution, print-ready PDF files instantly via email after purchase. The files are mobile-optimised (crisp on any screen size) and also perfectly formatted for A4 and A5 printing.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">
+          Are these sheets applicable for both JEE Main and JEE Advanced?
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="faq-a">
+          Yes! The formula sheets cover the complete NTA JEE Main + Advanced syllabus. Class 11 and Class 12 content is clearly separated so you can focus on exactly what you need.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">
+          Can I buy Class 11 now and Class 12 later?
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="faq-a">
+          Absolutely. Each bundle is sold separately, so you can purchase Class 11 today and grab Class 12 when you need it. Both are ₹149 each.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">
+          Is there a refund policy?
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="faq-a">
+          Yes — if you're not satisfied for any reason within 7 days of purchase, write to us and we'll issue a full refund, no questions asked.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">
+          How is Stybits different from coaching study material?
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="faq-a">
+          Coaching material often contains dense theory. Stybits is purely a formula and concept sheet — distilled, visual, and designed for rapid revision. It's the perfect companion to your coaching material, not a replacement.
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     CTA BANNER
+════════════════════════════════════════════ -->
+<section id="cta-banner" aria-label="Call to action">
+  <div class="container">
+    <div class="cta-banner-inner reveal">
+      <h2>Your rank is one revision away.</h2>
+      <p>Join 4,200+ aspirants who stopped wasting time and started scoring higher.</p>
+      <div class="cta-actions">
+        <!-- !! PAYMENT LINK — BOTTOM CTA PRIMARY BUTTON !! -->
+        <a href="#pricing" class="btn btn-gold" style="font-size:16px; padding:16px 36px;">
+          <!-- ANCHOR SCROLLS TO PRICING — REPLACE WITH PAYMENT LINK IF NEEDED -->
+          Get the PCM Bundle — ₹149 →
+        </a>
+        <!-- !! PAYMENT LINK — BOTTOM CTA SECONDARY BUTTON !! -->
+        <a href="#pricing" class="btn btn-outline-white" style="font-size:15px;">
+          <!-- ANCHOR SCROLLS TO PRICING — REPLACE WITH SINGLE SUBJECT PAYMENT LINK IF NEEDED -->
+          Single Subject — ₹99
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════ -->
+<footer aria-label="Footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="#" class="nav-logo">Sty<span>bits</span></a>
+        <p>Premium formula sheets crafted for JEE aspirants who want to revise faster, retain more, and score higher.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Products</h5>
+        <!-- !! PAYMENT LINKS — FOOTER PRODUCT LINKS !! -->
+        <a href="#">Physics Sheet — ₹99</a>
+        <!-- PASTE YOUR PHYSICS PAYMENT LINK IN THE href ABOVE -->
+        <a href="#">Chemistry Sheet — ₹99</a>
+        <!-- PASTE YOUR CHEMISTRY PAYMENT LINK IN THE href ABOVE -->
+        <a href="#">Mathematics Sheet — ₹99</a>
+        <!-- PASTE YOUR MATHEMATICS PAYMENT LINK IN THE href ABOVE -->
+        <a href="#">Class 11 Bundle — ₹149</a>
+        <!-- PASTE YOUR CLASS 11 BUNDLE PAYMENT LINK IN THE href ABOVE -->
+        <a href="#">Class 12 Bundle — ₹149</a>
+        <!-- PASTE YOUR CLASS 12 BUNDLE PAYMENT LINK IN THE href ABOVE -->
+      </div>
+      <div class="footer-col">
+        <h5>Company</h5>
+        <a href="#">About Us</a>
+        <a href="#">Contact</a>
+        <a href="#">Refund Policy</a>
+        <a href="#">Privacy Policy</a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2025 Stybits. All rights reserved.</p>
+      <p style="font-size:12px;">Made with ❤️ for JEE aspirants across India</p>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════ -->
+<script>
+  /* ── Hamburger ── */
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobile-menu');
+
+  hamburger.addEventListener('click', () => {
+    const isOpen = hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open', isOpen);
+    hamburger.setAttribute('aria-expanded', String(isOpen));
+  });
+
+  // Close mobile menu when a link is clicked
+  mobileMenu.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      hamburger.classList.remove('open');
+      mobileMenu.classList.remove('open');
+      hamburger.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  /* ── Navbar shadow on scroll ── */
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 20);
+  }, { passive: true });
+
+  /* ── Scroll reveal ── */
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => observer.observe(el));
+
+  /* ── FAQ accordion ── */
+  document.querySelectorAll('.faq-q').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest('.faq-item');
+      const isOpen = item.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(isOpen));
+
+      // Close siblings
+      document.querySelectorAll('.faq-item').forEach(other => {
+        if (other !== item) {
+          other.classList.remove('open');
+          other.querySelector('.faq-q').setAttribute('aria-expanded', 'false');
+        }
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
